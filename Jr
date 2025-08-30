@@ -1,0 +1,167 @@
+-- 🔥 DenoScripts Loading Screen (Final with pulsing logo) 🔥
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "LoadingScreen"
+screenGui.Parent = playerGui
+screenGui.IgnoreGuiInset = true
+
+-- Main Frame (with gradient background)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0.9, 0, 0.3, 0) -- Maku size
+frame.Position = UDim2.new(0.05, 0, 0.35, 0)
+frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 15)
+corner.Parent = frame
+
+-- Gradient background
+local frameGradient = Instance.new("UIGradient")
+frameGradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 0, 0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(70, 0, 120))
+}
+frameGradient.Rotation = 90
+frameGradient.Parent = frame
+
+-- Animate gradient background
+task.spawn(function()
+	while frame.Parent do
+		for rot = 0, 360, 2 do
+			frameGradient.Rotation = rot
+			task.wait(0.05)
+		end
+	end
+end)
+
+-- Logo
+local Logo = Instance.new("ImageLabel")
+Logo.Size = UDim2.new(0.22, 0, 0.7, 0)
+Logo.Position = UDim2.new(0.02, 0, 0.15, 0)
+Logo.BackgroundTransparency = 1
+Logo.Image = "rbxassetid://135973110956897" -- your decal ID
+Logo.Parent = frame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(0.7, 0, 0.25, 0)
+title.Position = UDim2.new(0.28, 0, 0.05, 0)
+title.BackgroundTransparency = 1
+title.Text = "Youtube: DenoScripts"
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = frame
+
+-- Progress Bar Background
+local progressBg = Instance.new("Frame")
+progressBg.Size = UDim2.new(0.65, 0, 0.15, 0)
+progressBg.Position = UDim2.new(0.28, 0, 0.45, 0)
+progressBg.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+progressBg.BorderSizePixel = 0
+progressBg.Parent = frame
+
+local bgCorner = Instance.new("UICorner")
+bgCorner.CornerRadius = UDim.new(0, 10)
+bgCorner.Parent = progressBg
+
+-- Progress Fill
+local progressFill = Instance.new("Frame")
+progressFill.Size = UDim2.new(0, 0, 1, 0)
+progressFill.BackgroundColor3 = Color3.fromRGB(120, 0, 255)
+progressFill.BorderSizePixel = 0
+progressFill.Parent = progressBg
+
+local fillCorner = Instance.new("UICorner")
+fillCorner.CornerRadius = UDim.new(0, 10)
+fillCorner.Parent = progressFill
+
+local fillGradient = Instance.new("UIGradient")
+fillGradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(180, 0, 255)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 0, 255))
+}
+fillGradient.Parent = progressFill
+
+-- Animate shimmer effect on bar
+task.spawn(function()
+	while progressFill.Parent do
+		for i = 0, 1, 0.02 do
+			fillGradient.Offset = Vector2.new(i, 0)
+			task.wait(0.05)
+		end
+	end
+end)
+
+-- Subtitle
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(0.7, 0, 0.2, 0)
+subtitle.Position = UDim2.new(0.28, 0, 0.65, 0)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "Subscribe To DenoScripts"
+subtitle.Font = Enum.Font.Gotham
+subtitle.TextScaled = true
+subtitle.TextColor3 = Color3.fromRGB(200, 200, 200)
+subtitle.TextXAlignment = Enum.TextXAlignment.Left
+subtitle.Parent = frame
+
+-- Bottom text
+local bottomText = Instance.new("TextLabel")
+bottomText.Size = UDim2.new(0.7, 0, 0.2, 0)
+bottomText.Position = UDim2.new(0.28, 0, 0.82, 0)
+bottomText.BackgroundTransparency = 1
+bottomText.Text = "Auto Age Pets | Egg Randomizer"
+bottomText.Font = Enum.Font.Gotham
+bottomText.TextScaled = true
+bottomText.TextColor3 = Color3.fromRGB(180, 180, 180)
+bottomText.TextXAlignment = Enum.TextXAlignment.Left
+bottomText.Parent = frame
+
+-- Animate progress bar (~20s load)
+local duration = 20
+local tween = TweenService:Create(progressFill, TweenInfo.new(duration, Enum.EasingStyle.Linear), {Size = UDim2.new(1,0,1,0)})
+tween:Play()
+
+-- Pulse logo while loading
+task.spawn(function()
+	while tween.PlaybackState == Enum.PlaybackState.Playing do
+		local glowOut = TweenService:Create(Logo, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {ImageTransparency = 0.2})
+		local glowIn = TweenService:Create(Logo, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.In), {ImageTransparency = 0.5})
+		glowOut:Play()
+		glowOut.Completed:Wait()
+		glowIn:Play()
+		glowIn.Completed:Wait()
+	end
+end)
+
+tween.Completed:Wait()
+
+-- Final glow effect before shatter
+local finalGlow = TweenService:Create(Logo, TweenInfo.new(0.5), {ImageTransparency = 0})
+finalGlow:Play()
+finalGlow.Completed:Wait()
+
+-- Shatter exit effect
+for i = 1, 15 do
+	local piece = Instance.new("Frame")
+	piece.Size = UDim2.new(0.1,0,0.1,0)
+	piece.Position = UDim2.new(math.random(),0,math.random(),0)
+	piece.BackgroundColor3 = Color3.fromRGB(40,0,70)
+	piece.Parent = screenGui
+	Debris:AddItem(piece, 1.5)
+	TweenService:Create(piece, TweenInfo.new(1.5), {Position = UDim2.new(math.random(),0,1.5,0), BackgroundTransparency = 1}):Play()
+end
+
+frame:Destroy()
